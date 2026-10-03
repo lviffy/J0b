@@ -1,0 +1,27 @@
+# Dependencies & toolchains
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+dist/
+build/
+out/
+.turbo/
+.output/
+.wxt/
+*.tsbuildinfo
+
+# Local environment & runtime artifacts
+.env
+.env.local
+.env.*.local
+.local-storage/
+.gemini/
+coverage/
+*.log
+
+# Design tooling artifacts
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/config.local.json
