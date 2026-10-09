@@ -1,0 +1,31 @@
+{
+  "name": "placementos",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.24.0",
+  "description": "PlacementOS (theWAR) — Closed-loop Career Operating System",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @placementos/db db:generate",
+    "db:migrate": "pnpm --filter @placementos/db db:migrate",
+    "db:push": "pnpm --filter @placementos/db db:push",
+    "db:seed": "pnpm --filter @placementos/db db:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.8.0",
+    "turbo": "^2.8.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.50.0",
+    "vitest": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
