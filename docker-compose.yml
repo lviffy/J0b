@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg18-trixie
+    container_name: placementos-postgres
+    restart: unless-stopped
+    ports:
+      - "5435:5432"
+    environment:
+      POSTGRES_DB: placementos
+      POSTGRES_USER: placementos
+      POSTGRES_PASSWORD: placementos_dev_password
+    volumes:
+      - placementos_pgdata:/var/lib/postgresql
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U placementos -d placementos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: placementos-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - placementos_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  placementos_pgdata:
+  placementos_redisdata:
