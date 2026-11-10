@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  /* Cool Cobalt-Tinted Mineral Neutrals */
+  --bg-canvas: #F5F6FB;
+  --bg-surface: #FFFFFF;
+  --bg-rail: #ECEEF7;
+  --bg-subtle: #E4E7F4;
+  --border-hairline: #DCE0EF;
+  --border-strong: #BFC6E0;
+
+  /* Ink Hierarchy */
+  --ink-primary: #0B102B;
+  --ink-secondary: #3B4266;
+  --ink-muted: #4F5880;
+
+  /* Royal Cobalt Primary & Family Accents (#2563EB) */
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-active: #000478;
+  --accent-electric: #2E3BFF;
+  --accent-soft: #EEF0FF;
+  --accent-border: #C5CAFF;
+
+  /* Semantic Status Tokens */
+  --verified: #0D7A56;
+  --verified-soft: #ECFDF6;
+  --verified-border: #A7F3D0;
+  --warning: #B45309;
+  --warning-soft: #FFFBEB;
+  --warning-border: #FDE68A;
+  --destructive: #C81E3A;
+  --destructive-soft: #FFF1F2;
+  --destructive-border: #FECDD3;
+
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(0, 7, 205, 0.14);
+  color: var(--ink-primary);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* Subtle refined scrollbars for code, Kanban, and preview panes */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.16) transparent;
+}
