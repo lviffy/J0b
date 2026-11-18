@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T02:38:00.000Z",
+  "title": "Design System: PlacementOS (Royal Cobalt)",
+  "extensions": {
+    "colorMeta": {
+      "royal-cobalt": {
+        "role": "primary",
+        "displayName": "Royal Cobalt",
+        "canonical": "#0007CD",
+        "tonalRamp": ["#000478", "#00059E", "#0007CD", "#2E3BFF", "#4F5BFF", "#9AA2FF", "#C5CAFF", "#EEF0FF"]
+      },
+      "slate-ivory-ground": {
+        "role": "neutral",
+        "displayName": "Slate Ivory Ground",
+        "canonical": "#F5F6FB",
+        "tonalRamp": ["#0B102B", "#3B4266", "#4F5880", "#BFC6E0", "#DCE0EF", "#E4E7F4", "#ECEEF7", "#F5F6FB", "#FFFFFF"]
+      },
+      "verified-emerald": {
+        "role": "secondary",
+        "displayName": "Verified Emerald",
+        "canonical": "#0D7A56",
+        "tonalRamp": ["#052e16", "#065f46", "#0D7A56", "#10b981", "#6ee7b7", "#a7f3d0", "#ecfdf5"]
+      },
+      "warning-amber": {
+        "role": "tertiary",
+        "displayName": "Warning Amber",
+        "canonical": "#B45309",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#fbbf24", "#fde68a", "#fffbeb"]
+      },
+      "destructive-crimson": {
+        "role": "danger",
+        "displayName": "Destructive Crimson",
+        "canonical": "#C81E3A",
+        "tonalRamp": ["#4c0519", "#881337", "#C81E3A", "#fecdd6", "#fff1f4"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Bricolage Grotesque Display", "purpose": "Hero thesis and primary page headers." },
+      "body": { "displayName": "Public Sans UI", "purpose": "Operational workflows, tables, forms, and prose." },
+      "mono": { "displayName": "JetBrains Mono Citations", "purpose": "sourceBulletId citations, skill tags, metrics, and aliases." }
+    },
+    "shadows": [
+      { "name": "flat-hairline", "value": "none", "purpose": "All surfaces remain flat; depth is conveyed via 1px cobalt-slate hairlines and tonal shifts." }
+    ],
+    "motion": [
+      { "name": "ui-snap", "value": "150ms cubic-bezier(0.2, 0, 0, 1)", "purpose": "Hover, tab focus, sheet transition, and button feedback." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (shadcn/ui)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary Royal Cobalt CTA reserved for main flow advancement and PDF generation.",
+      "html": "<button class=\"ds-btn-primary\">Explore Demo Workspace</button>",
+      "css": ".ds-btn-primary { background: #0007CD; color: #FFFFFF; padding: 10px 18px; border-radius: 6px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.15s; } .ds-btn-primary:hover { background: #00059E; } .ds-btn-primary:focus-visible { outline: 2px solid #0007CD; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button (shadcn/ui)",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Crisp white outline button with cobalt-slate border for secondary workspace controls.",
+      "html": "<button class=\"ds-btn-secondary\">Inspect Seeded Demo</button>",
+      "css": ".ds-btn-secondary { background: #FFFFFF; color: #0B102B; padding: 10px 16px; border-radius: 6px; border: 1px solid #BFC6E0; font-weight: 500; font-size: 14px; cursor: pointer; transition: background 0.15s; } .ds-btn-secondary:hover { background: #E4E7F4; }"
+    },
+    {
+      "name": "Specimen Card (shadcn/ui)",
+      "kind": "card",
+      "refersTo": "card-specimen",
+      "description": "Primary structured container bounded by a 1px cobalt-slate hairline border.",
+      "html": "<div class=\"ds-card\"><strong>Stripe — Backend SWE Intern</strong><p>83% Vault Match · Active</p></div>",
+      "css": ".ds-card { background: #FFFFFF; border: 1px solid #DCE0EF; border-radius: 8px; padding: 20px; color: #0B102B; }"
+    },
+    {
+      "name": "Verification Chip (shadcn/ui Badge)",
+      "kind": "chip",
+      "refersTo": "card-specimen",
+      "description": "Explicit status pill indicating Cobalt match metric or deterministic audit pass.",
+      "html": "<span class=\"ds-chip-cobalt\">83% Vault Match</span> <span class=\"ds-chip-verified\">Audit Verified · Ready for Typst PDF</span>",
+      "css": ".ds-chip-cobalt { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 4px; background: #EEF0FF; color: #0007CD; border: 1px solid #C5CAFF; font-size: 12px; font-weight: 600; } .ds-chip-verified { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 4px; background: #ECFDF5; color: #0D7A56; border: 1px solid #A7F3D0; font-size: 12px; font-weight: 600; }"
+    },
+    {
+      "name": "OpenUI Brief Card (PlacementBriefRenderer)",
+      "kind": "card",
+      "refersTo": "card-specimen",
+      "description": "Declarative OpenUI (@openuidev/react-lang) summary combining MetricBar Progress rows and InsightCallout blocks.",
+      "html": "<div class=\"ds-card\"><strong>Readiness Brief — 78%</strong><p>Core Tech Stack 83% · Projects & Repo Proof 80%</p></div>",
+      "css": ".ds-card { background: #FFFFFF; border: 1px solid #DCE0EF; border-radius: 8px; padding: 20px; color: #0B102B; }"
+    },
+    {
+      "name": "Text Field (shadcn/ui Input)",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Standard form input with Royal Cobalt caret and focus ring.",
+      "html": "<input class=\"ds-input\" type=\"text\" value=\"https://github.com/owner/repo\" />",
+      "css": ".ds-input { background: #FFFFFF; color: #0B102B; border: 1px solid #BFC6E0; border-radius: 6px; padding: 8px 12px; font-size: 14px; caret-color: #0007CD; } .ds-input:focus-visible { outline: 2px solid #0007CD; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Royal Cobalt Engineering Ledger",
+    "overview": "PlacementOS pairs a cool slate-tinted architectural canvas (#F5F6FB) with crisp white inspection sheets (#FFFFFF) framed by 1px cobalt-slate hairlines (#DCE0EF) and anchored by Royal Cobalt (#0007CD). Built on shadcn/ui Radix primitives and OpenUI generative brief components.",
+    "keyCharacteristics": [
+      "Cool slate-ivory ground (#F5F6FB) paired with specimen white (#FFFFFF) and indigo-slate rail (#ECEEF7)",
+      "Royal Cobalt (#0007CD) and tonal family (#00059E, #2E3BFF, #EEF0FF, #C5CAFF) across primary actions and telemetry",
+      "Tabular numerals (tabular-nums) across readiness scores, match percentages, deadlines, and currency tiers",
+      "OpenUI PlacementBriefRenderer plus shadcn/ui Radix Sheet, Tabs, Tooltip, Progress, and Table primitives"
+    ],
+    "rules": [
+      { "name": "The Royal Cobalt Scarcity Rule", "body": "Royal Cobalt (#0007CD) anchors primary CTAs, active nav highlights, progress meters, focus rings, and brand marks; softer #EEF0FF/#C5CAFF handle accent washes.", "section": "colors" },
+      { "name": "The Semantic Lock Rule", "body": "Emerald (#0D7A56), Amber (#B45309), and Crimson (#C81E3A) communicate verification, risk, and destructive actions exclusively with text/icon labels.", "section": "colors" },
+      { "name": "The Tabular Figures Rule", "body": "Every score, deadline count, usage ratio, and price must apply .tabular-nums so columns align cleanly without layout jitter.", "section": "typography" },
+      { "name": "The Zero-Shadow Ledger Rule", "body": "Surfaces remain flat at rest; hover and focus states communicate through border-contrast shifts and crisp 2px solid #0007CD focus rings.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep 1px solid #DCE0EF hairlines as the structural boundary between panels and table rows.",
+      "Do pair Emerald/Amber/Crimson badges with explicit status text or Lucide icons (Verified, Unverified Metric, Stale).",
+      "Do render numeric scores, match percentages, and deadlines with tabular-nums."
+    ],
+    "donts": [
+      "Don't place uppercase micro-eyebrow/kicker labels above section headings.",
+      "Don't introduce drop-shadow clouds, gradient text, glassmorphic blur cards, or colored left-border bars.",
+      "Don't substitute emoji glyphs for lucide-react icons."
+    ]
+  }
+}
