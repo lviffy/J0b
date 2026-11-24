@@ -92,4 +92,29 @@ describe('@placementos/pdf', () => {
     expect(result.pdfBuffer.byteLength).toBeGreaterThan(2000);
     expect(result.compileMs).toBeLessThan(5000);
   });
+
+  it('validates LaTeX syntax, blocks unsafe primitives, and compiles .tex resumes to PDF', async () => {
+    const tex = renderResumeToLatex(sampleDoc);
+    expect(tex).toContain('\\begin{document}');
+    expect(tex).toContain('sourceBulletId:11111111-1111-4111-8111-111111111111');
+    expect(validateLatexSyntax(tex).valid).toBe(true);
+
+    const brokenBrace = tex.replace('\\resumeItem{', '\\resumeItem{{unclosed');
+    const badResult = validateLatexSyntax(brokenBrace);
+    expect(badResult.valid).toBe(false);
+    expect(badResult.line).toBeGreaterThan(1);
+
+    const unsafeTex = tex.replace(
+      '\\end{document}',
+      '\\immediate\\write18{id}\n\\end{document}',
+    );
+    const unsafeCheck = validateLatexSyntax(unsafeTex);
+    expect(unsafeCheck.valid).toBe(false);
+    expect(unsafeCheck.error).toContain('blocked');
+
+    const compiled = await compileLatexToPdf(tex);
+    expect(compiled.ok).toBe(true);
+    expect(compiled.pdfBuffer?.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    expect(compiled.pdfBuffer?.byteLength).toBeGreaterThan(2000);
+  });
 });
