@@ -556,3 +556,36 @@ export const billingEvents = pgTable(
     index('idx_billing_user').on(table.userId),
   ],
 );
+
+// 13. OpenAI Prism-style TeX Resume Workspace Documents
+export const texDocuments = pgTable(
+  'tex_documents',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    applicationId: uuid('application_id').references(() => applications.id, {
+      onDelete: 'set null',
+    }),
+    tailoredResumeId: uuid('tailored_resume_id').references(() => tailoredResumes.id, {
+      onDelete: 'set null',
+    }),
+    title: text('title').notNull(),
+    latexSource: text('latex_source').notNull(),
+    pdfStorageKey: text('pdf_storage_key'),
+    lastCompileMs: integer('last_compile_ms'),
+    lastCompileError: text('last_compile_error'),
+    unverifiedClaims: jsonb('unverified_claims')
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    citedBulletIds: text('cited_bullet_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('idx_tex_documents_user').on(table.userId, table.updatedAt)],
+);
