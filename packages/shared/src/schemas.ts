@@ -425,3 +425,36 @@ export interface BillingProvider {
   readonly name: 'stripe' | 'razorpay';
   createCheckout(input: BillingCheckoutInput): Promise<BillingCheckoutResult>;
 }
+
+// ---------------------------------------------------------------------------
+// 11. TeX Resume Studio (OpenAI Prism-Style LaTeX Editor + AI Copilot)
+// ---------------------------------------------------------------------------
+
+export const TexCompileResultSchema = z.object({
+  ok: z.boolean(),
+  engine: z.string(),
+  compileMs: z.number().int().nonnegative(),
+  error: z.string().nullable(),
+  line: z.number().int().positive().nullable(),
+  unverifiedClaims: z.array(z.string()),
+  citedBulletIds: z.array(z.string()),
+  pdfUrl: z.string().nullable(),
+});
+export type TexCompileResult = z.infer<typeof TexCompileResultSchema>;
+
+export const TexAiEditRequestSchema = z.object({
+  documentId: z.string().uuid(),
+  currentLatex: z.string().min(10).max(120000),
+  instruction: z.string().trim().min(3).max(2000),
+  selectedSnippet: z.string().max(12000).optional(),
+});
+export type TexAiEditRequest = z.infer<typeof TexAiEditRequestSchema>;
+
+export const TexAiEditResponseSchema = z.object({
+  explanation: z.string(),
+  updatedLatex: z.string(),
+  citedBulletIds: z.array(z.string()),
+  addedUnverifiedTokens: z.array(z.string()),
+  syntaxError: z.string().nullable(),
+});
+export type TexAiEditResponse = z.infer<typeof TexAiEditResponseSchema>;
