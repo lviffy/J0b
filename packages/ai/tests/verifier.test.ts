@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { verifyTailoredResume, type CandidateVaultBullet } from '../src/verifier.js';
+import { auditLatexAgainstVault, editLatexWithPrismAi } from '../src/latex-copilot.js';
 import type { ResumeDocument } from '@placementos/shared';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
@@ -105,5 +106,53 @@ describe('verifyTailoredResume (anti-hallucination gate)', () => {
     );
     expect(auditReport.unverifiedCount).toBe(1);
     expect(auditReport.flags[0]?.flagType).toBe('missing_source');
+  });
+});
+
+describe('Prism AI LaTeX audit & grounded editing', () => {
+  it('detects hallucinated numbers/skills edited directly inside LaTeX bullets', () => {
+    const cleanTex = `\\newcommand{\\resumeSubItem}[1]{\\resumeItem{#1}\\vspace{-4pt}}
+\\begin{document}
+\\section*{Experience}
+\\begin{itemize}
+  \\resumeItem{Reduced Redis API cache p99 latency by 42\\% using Node.js and PostgreSQL.} % sourceBulletId:${BULLET_ID}
+\\end{itemize}
+\\end{document}`;
+    expect(auditLatexAgainstVault(cleanTex, sourcePool).unverifiedTokens).toHaveLength(0);
+
+    const hallucinatedTex = cleanTex.replace('42\\%', '97\\% with Kubernetes');
+    const audit = auditLatexAgainstVault(hallucinatedTex, sourcePool);
+    expect(audit.unverifiedTokens).toEqual(expect.arrayContaining(['97%', 'Kubernetes']));
+  });
+
+  it('repairs LaTeX syntax and cites Vault bullets without hallucinating', async () => {
+    const brokenTex = `\\begin{document}
+\\usepackage[margin=0.55in]{geometry}
+\\section*{Summary}
+Backend builder.
+\\section*{Experience}
+\\begin{itemize}
+  \\resumeItem{Initial bullet`;
+
+    const res = await editLatexWithPrismAi({
+      currentLatex: brokenTex,
+      instruction: 'Fix LaTeX errors and make compact',
+      vaultItems: [
+        {
+          id: ITEM_ID,
+          itemType: 'experience',
+          title: 'Software Engineer Intern',
+          organization: 'Acme Corp',
+          bullets: sourcePool,
+        },
+      ],
+      targetRole: 'Backend Engineer',
+      targetSkills: ['Redis', 'Node.js'],
+    });
+
+    expect(res.updatedLatex).toContain('margin=0.45in');
+    expect(res.updatedLatex).toContain('\\end{itemize}');
+    expect(res.updatedLatex).toContain('\\end{document}');
+    expect(res.addedUnverifiedTokens).toHaveLength(0);
   });
 });
