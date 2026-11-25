@@ -35,6 +35,7 @@ const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/vault', label: 'Master Vault', icon: FolderGit2 },
   { href: '/pipeline', label: 'Pipeline & CRM', icon: Columns3 },
+  { href: '/tex', label: 'TeX Studio', icon: FileCode2 },
   { href: '/learn', label: 'Skill Engine', icon: BookOpenCheck },
   { href: '/onboarding', label: 'Import / Brag', icon: Sparkles },
   { href: '/cohort', label: 'Cohort View', icon: GraduationCap },
