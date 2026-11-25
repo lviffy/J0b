@@ -186,7 +186,7 @@ export function TexPrismStudio({
       setCompileError(
         result.ok
           ? null
-          : `${result.line ? `Line ${result.line}: ` : ''}${result.error ?? 'Unable to render PDF'}`,
+          : `${result.line ? `Line ${result.line}: ` : ''}${result.error ?? 'Compile failed'}`,
       );
       setUnverifiedClaims(result.unverifiedClaims);
       setCitedBulletIds(result.citedBulletIds);
@@ -201,7 +201,7 @@ export function TexPrismStudio({
                 latexSource: sourceToCompile,
                 hasPdf: result.ok ? true : d.hasPdf,
                 lastCompileMs: result.compileMs,
-                lastCompileError: result.ok ? null : (result.error ?? 'Unable to render PDF'),
+                lastCompileError: result.ok ? null : (result.error ?? 'Compile failed'),
                 unverifiedClaims: result.unverifiedClaims,
                 citedBulletIds: result.citedBulletIds,
               }
