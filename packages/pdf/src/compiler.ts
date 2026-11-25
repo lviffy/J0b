@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { ResumeDocument } from '@placementos/shared';
@@ -8,8 +9,47 @@ import { escapeTypst, sanitizeTypstUrl } from './escape.js';
 
 const execFileAsync = promisify(execFile);
 
-export function resolveTypstBinary(): string {
-  return process.env.TYPST_BIN || 'typst';
+function findExecutableOnPath(cmd: string): string | null {
+  const pathEnv = process.env.PATH ?? '';
+  const separator = process.platform === 'win32' ? ';' : ':';
+  for (const dir of pathEnv.split(separator)) {
+    if (!dir) continue;
+    const candidate = join(/*turbopackIgnore: true*/ dir, cmd);
+    if (existsSync(/*turbopackIgnore: true*/ candidate)) return candidate;
+  }
+  return null;
+}
+
+export function resolveTypstBinary(explicitBin?: string): string {
+  const exeName = process.platform === 'win32' ? 'typst.exe' : 'typst';
+  const configured = explicitBin?.trim() || process.env.TYPST_BIN?.trim() || '';
+
+  if (configured) {
+    if (configured.includes('/') || configured.includes('\\')) {
+      if (existsSync(/*turbopackIgnore: true*/ configured)) return configured;
+    } else {
+      const onPath = findExecutableOnPath(configured);
+      if (onPath) return onPath;
+    }
+  }
+
+  const onPath = findExecutableOnPath(exeName);
+  if (onPath) return onPath;
+
+  const fallbackCandidates = [
+    join(/*turbopackIgnore: true*/ homedir(), '.local', 'bin', exeName),
+    join(/*turbopackIgnore: true*/ homedir(), '.cargo', 'bin', exeName),
+    join(/*turbopackIgnore: true*/ homedir(), '.nix-profile', 'bin', exeName),
+    '/opt/homebrew/bin/typst',
+    '/usr/local/bin/typst',
+    '/usr/bin/typst',
+    '/snap/bin/typst',
+  ];
+  for (const candidate of fallbackCandidates) {
+    if (existsSync(/*turbopackIgnore: true*/ candidate)) return candidate;
+  }
+
+  return configured || exeName;
 }
 
 export function renderResumeToTypst(doc: ResumeDocument): string {
