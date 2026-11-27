@@ -36,7 +36,16 @@ function extractLatexBulletsAndCitations(texSource: string): {
   const bulletTexts: string[] = [];
   const citedIds: string[] = [];
 
-  for (const line of texSource.split(/\r?\n/)) {
+  const beginIdx = texSource.indexOf('\\begin{document}');
+  const body =
+    beginIdx !== -1
+      ? texSource.slice(beginIdx + '\\begin{document}'.length)
+      : texSource;
+
+  for (const line of body.split(/\r?\n/)) {
+    if (/^\s*\\(?:newcommand|renewcommand|providecommand)\b/.test(line)) {
+      continue;
+    }
 
     const idMatch = line.match(/%\s*sourceBulletId:([0-9a-f-]{36})/i);
     if (idMatch?.[1]) citedIds.push(idMatch[1]);

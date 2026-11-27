@@ -25,7 +25,8 @@ export function sanitizeTypstUrl(rawUrl: string): string | null {
     const parsed = new URL(rawUrl.trim());
     if (
       parsed.protocol !== 'http:' &&
-      parsed.protocol !== 'https:'
+      parsed.protocol !== 'https:' &&
+      parsed.protocol !== 'mailto:'
     ) {
       return null;
     }
