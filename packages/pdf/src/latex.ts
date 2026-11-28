@@ -1011,7 +1011,7 @@ function convertInlineLatexToTypst(
       continue;
     }
 
-    out += escapeTypst(ch);
+    out += ch === ';' ? '\\;' : escapeTypst(ch);
     i += 1;
   }
 
@@ -1060,7 +1060,7 @@ export function transpileLatexResumeToTypst(texSource: string): string {
       ? '(x: 0.39in, top: 0.28in, bottom: 0.24in)'
       : '(x: 0.45in, y: 0.4in)';
 
-  const baseFontPt = hasWideExpand ? '9.15pt' : '9.5pt';
+  const baseFontPt = hasWideExpand ? '9.55pt' : '9.5pt';
   const parLeading = hasWideExpand ? '0.40em' : '0.44em';
   const headingTopGap = hasWideExpand ? '5pt' : '6.5pt';
   const defaultListIndent = hasWideExpand ? '13pt' : '11pt';
