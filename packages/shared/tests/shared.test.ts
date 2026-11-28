@@ -5,6 +5,7 @@ import {
   computeReadinessScore,
   extractNumericMetrics,
   extractSkillsFromText,
+  normalizeResumeDateToIso,
   normalizeSkill,
 } from '../src/index.js';
 
@@ -69,5 +70,12 @@ describe('@placementos/shared', () => {
     expect(breakdown.overallScore).toBe(51);
     expect(breakdown.matchedSkills).toEqual(['TypeScript', 'PostgreSQL']);
     expect(breakdown.missingSkills).toEqual(['Redis', 'Docker']);
+  });
+
+  it('normalizes partial human resume dates into ISO dates cleanly', () => {
+    expect(normalizeResumeDateToIso('Mar 2026')).toBe('2026-03-01');
+    expect(normalizeResumeDateToIso('July 2028')).toBe('2028-07-01');
+    expect(normalizeResumeDateToIso('Present')).toBeNull();
+    expect(normalizeResumeDateToIso('invalid-date')).toBeNull();
   });
 });

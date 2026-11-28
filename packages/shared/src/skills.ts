@@ -45,6 +45,9 @@ export const SKILL_DEFINITIONS: readonly SkillDefinition[] = [
   // Frontend
   { canonical: 'React', category: 'frontend', aliases: ['react', 'react.js', 'reactjs'] },
   { canonical: 'Next.js', category: 'frontend', aliases: ['next.js', 'nextjs'] },
+  { canonical: 'Vue.js', category: 'frontend', aliases: ['vue', 'vue.js', 'vuejs'] },
+  { canonical: 'React Native', category: 'frontend', aliases: ['react native'] },
+  { canonical: 'Solidity', category: 'language', aliases: ['solidity'] },
   { canonical: 'Tailwind CSS', category: 'frontend', aliases: ['tailwind', 'tailwind css', 'tailwindcss'] },
   { canonical: 'HTML/CSS', category: 'frontend', aliases: ['html5', 'css3'] },
   { canonical: 'Redux', category: 'frontend', aliases: ['redux', 'redux toolkit'] },
@@ -68,6 +71,8 @@ export const SKILL_DEFINITIONS: readonly SkillDefinition[] = [
   { canonical: 'Cloudflare', category: 'cloud_devops', aliases: ['cloudflare', 'cloudflare r2', 'cloudflare workers'] },
   { canonical: 'Terraform', category: 'cloud_devops', aliases: ['terraform', 'iac'] },
   { canonical: 'CI/CD', category: 'cloud_devops', aliases: ['ci/cd', 'github actions', 'gitlab ci'] },
+  { canonical: 'ArgoCD', category: 'cloud_devops', aliases: ['argocd', 'argo cd'] },
+  { canonical: 'Git', category: 'cloud_devops', aliases: ['git'] },
   { canonical: 'Linux', category: 'cloud_devops', aliases: ['linux', 'ubuntu', 'bash'] },
   { canonical: 'Nginx', category: 'cloud_devops', aliases: ['nginx'] },
   { canonical: 'Prometheus', category: 'cloud_devops', aliases: ['prometheus', 'grafana'] },
@@ -80,6 +85,7 @@ export const SKILL_DEFINITIONS: readonly SkillDefinition[] = [
   { canonical: 'RAG', category: 'ai_data', aliases: ['rag', 'retrieval augmented generation', 'rag pipelines'] },
   { canonical: 'Vercel AI SDK', category: 'ai_data', aliases: ['vercel ai sdk', 'ai sdk'] },
   { canonical: 'LLM Evaluation', category: 'ai_data', aliases: ['llm evaluation', 'llm evals', 'evals', 'prompt engineering', 'agentops', 'guardrails'] },
+  { canonical: 'Multi-Agent Systems', category: 'ai_data', aliases: ['multi-agent systems', 'llm integration', 'langchain'] },
 
   // Testing & Performance
   { canonical: 'Playwright', category: 'testing_perf', aliases: ['playwright'] },
@@ -197,4 +203,61 @@ export function extractNumericMetrics(text: string): string[] {
   }
 
   return matches;
+}
+
+const MONTH_INDEX: Record<string, string> = {
+  jan: '01',
+  january: '01',
+  feb: '02',
+  february: '02',
+  mar: '03',
+  march: '03',
+  apr: '04',
+  april: '04',
+  may: '05',
+  jun: '06',
+  june: '06',
+  jul: '07',
+  july: '07',
+  aug: '08',
+  august: '08',
+  sep: '09',
+  sept: '09',
+  september: '09',
+  oct: '10',
+  october: '10',
+  nov: '11',
+  november: '11',
+  dec: '12',
+  december: '12',
+};
+
+/**
+ * Converts partial human resume dates ("Mar 2026", "July 2028", "2026-03", "2026")
+ * into PostgreSQL-safe YYYY-MM-DD strings, returning null for ongoing or invalid values.
+ */
+export function normalizeResumeDateToIso(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed || /^(present|current|now|ongoing|expected)$/i.test(trimmed)) {
+    return null;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return trimmed;
+  }
+  const ym = trimmed.match(/^(\d{4})[-/](\d{1,2})$/);
+  if (ym) {
+    const m = Math.max(1, Math.min(12, Number(ym[2])));
+    return `${ym[1]}-${String(m).padStart(2, '0')}-01`;
+  }
+  const monthYear = trimmed.match(/^([a-zA-Z]+)\.?\s+(\d{4})$/);
+  if (monthYear) {
+    const mm = MONTH_INDEX[monthYear[1]!.toLowerCase()];
+    if (mm) return `${monthYear[2]}-${mm}-01`;
+  }
+  const yearOnly = trimmed.match(/^(19|20)\d{2}$/);
+  if (yearOnly) {
+    return `${trimmed}-01-01`;
+  }
+  return null;
 }
