@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import JSZip from 'jszip';
 import { createDb, onboardingUploads } from '@placementos/db';
-import { parseResumeText } from '@placementos/ai';
+import { buildPdfCoordinatePageRenderer, parseResumeText } from '@placementos/ai';
 import { ResumeParseJobSchema, type ResumeParseJob } from '@placementos/shared';
 import { getObjectBuffer } from '../lib/storage.js';
 
@@ -9,7 +9,9 @@ async function extractPlainText(buffer: Buffer, mimeType: string): Promise<strin
   if (mimeType === 'application/pdf') {
     const mod = await import('pdf-parse');
     const pdfParse = mod.default;
-    const parsed = await pdfParse(buffer);
+    const parsed = await pdfParse(buffer, {
+      pagerender: buildPdfCoordinatePageRenderer(),
+    });
     return parsed.text ?? '';
   }
 

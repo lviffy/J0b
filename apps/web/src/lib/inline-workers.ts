@@ -15,6 +15,7 @@ import {
   vaultItems,
 } from '@placementos/db';
 import {
+  buildPdfCoordinatePageRenderer,
   classifyInboundEmail,
   draftBulletsFromGithubMetadata,
   generateDomainTwistedRoadmap,
@@ -76,7 +77,9 @@ export async function runInlineResumeParse(
     let text = '';
     if (mimeType === 'application/pdf') {
       const mod = await import('pdf-parse');
-      const parsed = await mod.default(buffer);
+      const parsed = await mod.default(buffer, {
+        pagerender: buildPdfCoordinatePageRenderer(),
+      });
       text = parsed.text ?? '';
     } else if (mimeType.includes('wordprocessingml')) {
       const zip = await JSZip.loadAsync(buffer);
