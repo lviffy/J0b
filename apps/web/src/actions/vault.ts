@@ -199,9 +199,29 @@ export async function commitBragSheetOnboarding(rawInput: z.infer<typeof BragShe
   return { ok: true };
 }
 
+const OptionalUrlSchema = z
+  .string()
+  .trim()
+  .max(240)
+  .optional()
+  .transform((v) => {
+    if (!v) return undefined;
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(?:\/.*)?$/i.test(v)) return `https://${v}`;
+    return undefined;
+  });
+
 const CommitDraftSchema = z.object({
-  targetRoles: z.array(z.string().trim().min(2)).min(1).max(3),
-  headline: z.string().trim().optional(),
+  targetRoles: z.array(z.string().trim().min(2)).min(1).max(3).optional(),
+  fullName: z.string().trim().min(2).max(120).optional(),
+  headline: z.string().trim().max(160).optional(),
+  location: z.string().trim().max(120).optional(),
+  phone: z.string().trim().max(40).optional(),
+  graduationYear: z.number().int().min(1990).max(2040).optional().nullable(),
+  githubUrl: OptionalUrlSchema,
+  linkedinUrl: OptionalUrlSchema,
+  portfolioUrl: OptionalUrlSchema,
+  skills: z.array(z.string().trim().min(1).max(60)).max(60).optional(),
   items: z.array(VaultItemInputSchema).min(1),
 });
 
@@ -209,21 +229,117 @@ export async function commitParsedResumeDraft(raw: z.infer<typeof CommitDraftSch
   const user = await requireActionUser();
   const parsed = CommitDraftSchema.parse(raw);
 
-  await db
-    .update(users)
-    .set({
-      targetRoles: parsed.targetRoles,
-      ...(parsed.headline ? { headline: parsed.headline } : {}),
-      updatedAt: new Date(),
-    })
-    .where(eq(users.id, user.id));
-
-  for (const item of parsed.items) {
-    await upsertVaultItemWithBullets(item);
+  const profilePatch: Partial<typeof users.$inferInsert> = {
+    updatedAt: new Date(),
+  };
+  if (parsed.fullName) profilePatch.fullName = parsed.fullName;
+  if (parsed.headline) profilePatch.headline = parsed.headline;
+  if (parsed.location) profilePatch.location = parsed.location;
+  if (parsed.phone) profilePatch.phone = parsed.phone;
+  if (typeof parsed.graduationYear === 'number') {
+    profilePatch.graduationYear = parsed.graduationYear;
+  }
+  if (parsed.githubUrl) profilePatch.githubUrl = parsed.githubUrl;
+  if (parsed.linkedinUrl) profilePatch.linkedinUrl = parsed.linkedinUrl;
+  if (parsed.portfolioUrl) profilePatch.portfolioUrl = parsed.portfolioUrl;
+  if (parsed.targetRoles && parsed.targetRoles.length > 0) {
+    profilePatch.targetRoles = parsed.targetRoles;
   }
 
+  await db.update(users).set(profilePatch).where(eq(users.id, user.id));
+
+  const existingItems = await db
+    .select({ id: vaultItems.id, title: vaultItems.title, itemType: vaultItems.itemType })
+    .from(vaultItems)
+    .where(eq(vaultItems.userId, user.id));
+  const existingMap = new Map(
+    existingItems.map((it) => [`${it.itemType}:${it.title.trim().toLowerCase()}`, it.id]),
+  );
+
+  const ent = PLAN_ENTITLEMENTS[user.planTier];
+  const [bulletCountRow] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(vaultBullets)
+    .where(eq(vaultBullets.userId, user.id));
+  let currentBullets = bulletCountRow?.count ?? 0;
+
+  const itemsToSave = [...parsed.items];
+  const extractedSkills = normalizeSkillList([
+    ...(parsed.skills ?? []),
+    ...parsed.items.flatMap((it) =>
+      it.bullets.flatMap((b) => [...b.skills, ...extractSkillsFromText(b.rawText)]),
+    ),
+  ]);
+  const bulletOnlySkills = new Set(
+    parsed.items
+      .flatMap((it) => it.bullets.flatMap((b) => extractSkillsFromText(b.rawText)))
+      .map((s) => s.toLowerCase()),
+  );
+  const uncoveredSkills = extractedSkills.filter((s) => !bulletOnlySkills.has(s.toLowerCase()));
+  if (uncoveredSkills.length > 0) {
+    const skillBullets = [];
+    for (let i = 0; i < uncoveredSkills.length; i += 25) {
+      const slice = uncoveredSkills.slice(i, i + 25);
+      skillBullets.push({
+        rawText: `Verified technical skills from uploaded resume: ${slice.join(', ')}.`,
+        skills: slice,
+        sortOrder: i / 25,
+      });
+    }
+    itemsToSave.unshift({
+      itemType: 'certification',
+      title: 'Technical Skills Inventory',
+      organization: 'Extracted from Resume',
+      isCurrent: false,
+      verificationTier: 'self_reported',
+      bullets: skillBullets,
+    });
+  }
+
+  let savedCount = 0;
+  let skippedForQuota = 0;
+
+  for (const item of itemsToSave) {
+    const matchKey = `${item.itemType}:${item.title.trim().toLowerCase()}`;
+    const existingId = item.id ?? existingMap.get(matchKey);
+
+    if (!existingId && currentBullets + item.bullets.length > ent.maxVaultBullets) {
+      skippedForQuota += 1;
+      continue;
+    }
+
+    await upsertVaultItemWithBullets({
+      ...item,
+      id: existingId,
+    });
+    if (!existingId) {
+      currentBullets += item.bullets.length;
+    }
+    savedCount += 1;
+  }
+
+  const updatedFields = [
+    parsed.fullName ? 'name' : null,
+    parsed.headline ? 'headline' : null,
+    parsed.phone ? 'phone' : null,
+    parsed.location ? 'location' : null,
+    parsed.graduationYear ? 'graduation year' : null,
+    parsed.githubUrl || parsed.linkedinUrl || parsed.portfolioUrl ? 'links' : null,
+    parsed.targetRoles?.length ? 'target roles' : null,
+    extractedSkills.length > 0 ? `${extractedSkills.length} skills` : null,
+  ].filter(Boolean) as string[];
+
   revalidatePath('/onboarding');
+  revalidatePath('/learn');
   revalidatePath('/vault');
   revalidatePath('/dashboard');
-  return { count: parsed.items.length };
+  revalidatePath('/settings');
+  revalidatePath('/pipeline');
+  revalidatePath('/tex');
+  return {
+    count: savedCount,
+    skippedForQuota,
+    updatedFields,
+    extractedSkills,
+  };
 }
