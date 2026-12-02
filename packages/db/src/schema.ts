@@ -21,12 +21,16 @@ import type {
 
 export interface ParsedResumeDraft {
   fullName?: string;
+  email?: string;
   headline?: string;
   location?: string;
   phone?: string;
+  graduationYear?: number;
   githubUrl?: string;
   linkedinUrl?: string;
   portfolioUrl?: string;
+  suggestedTargetRoles?: string[];
+  skills?: string[];
   items: Array<{
     itemType: 'experience' | 'project' | 'education' | 'certification';
     title: string;
@@ -36,6 +40,7 @@ export interface ParsedResumeDraft {
     endDate?: string;
     isCurrent?: boolean;
     proofUrl?: string;
+    skills?: string[];
     bullets: string[];
   }>;
 }

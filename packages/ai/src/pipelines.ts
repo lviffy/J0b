@@ -58,57 +58,6 @@ export async function extractJdSignals(
   };
 }
 
-export const ParsedResumeSchema = z.object({
-  fullName: z.string().optional(),
-  headline: z.string().optional(),
-  location: z.string().optional(),
-  phone: z.string().optional(),
-  githubUrl: z.string().optional(),
-  linkedinUrl: z.string().optional(),
-  items: z.array(
-    z.object({
-      itemType: z.enum(['experience', 'project', 'education', 'certification']),
-      title: z.string(),
-      organization: z.string().optional(),
-      location: z.string().optional(),
-      startDate: z.string().optional(),
-      endDate: z.string().optional(),
-      isCurrent: z.boolean().optional(),
-      proofUrl: z.string().optional(),
-      bullets: z.array(z.string()).min(1),
-    }),
-  ),
-});
-
-export async function parseResumeText(rawText: string): Promise<z.infer<typeof ParsedResumeSchema>> {
-  const model = getFastModel();
-  if (model) {
-    try {
-      const { object } = await generateObject({
-        model,
-        schema: ParsedResumeSchema,
-        prompt: `Parse this candidate resume text into structured Vault items (experience, project, education, certification). Preserve EVERY metric, percentage, latency, and skill verbatim inside bullets. Do not invent facts.\n\nResume Text:\n${rawText.slice(0, 14000)}`,
-      });
-      if (object.items.length > 0) return object;
-    } catch (err) {
-      console.warn('[ai/resume-parse] LLM parse failed, using deterministic parser:', err);
-    }
-  }
-
-  const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const fullName = lines[0] && lines[0].length < 60 && !lines[0].includes('@') ? lines[0] : undefined;
-  return {
-    fullName,
-    items: [
-      {
-        itemType: 'experience',
-        title: 'Imported Experience',
-        bullets: lines.filter((l) => l.length >= 15).slice(0, 6),
-      },
-    ],
-  };
-}
-
 export interface TailorContext {
   header: ResumeDocument['header'];
   education: ResumeDocument['education'];
