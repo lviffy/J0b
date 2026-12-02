@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { verifyTailoredResume, type CandidateVaultBullet } from '../src/verifier.js';
 import { auditLatexAgainstVault, editLatexWithPrismAi } from '../src/latex-copilot.js';
+import { parseResumeText } from '../src/resume-parser.js';
 import type { ResumeDocument } from '@placementos/shared';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
@@ -154,5 +155,55 @@ Backend builder.
     expect(res.updatedLatex).toContain('\\end{itemize}');
     expect(res.updatedLatex).toContain('\\end{document}');
     expect(res.addedUnverifiedTokens).toHaveLength(0);
+  });
+});
+
+describe('Resume parser auto-fill extraction', () => {
+  it('extracts full profile metadata, graduation year, PDF links, skills, and merged items', async () => {
+    const sampleResume = `Aarav Mehta
+Software Engineer, Undergrad
++91 9876543210 aarav.dev aarav@example.com
+Work Experience
+Stripe | Backend SWE Intern | May 2025 – Present
+• Built idempotent webhooks processing 18,000 events/day using Node.js,
+TypeScript, and PostgreSQL
+Projects
+PulseGateway - API Rate Limiter | Project Link
+• Engineered sliding-window rate limits in FastAPI and Redis sustained at
+2,400 RPS
+Technical Skills
+Languages: TypeScript, Python, SQL, Rust
+Cloud & DevOps: Docker, Kubernetes, ArgoCD, AWS
+Education
+IIT Bombay, Maharashtra | July 2027
+B.Tech in Computer Science and Engineering | CGPA: 9.1/10
+
+[[PDF_LINKS]]
+https://aarav.dev
+mailto:aarav@example.com
+https://linkedin.com/in/aarav-mehta
+https://github.com/aarav-dev
+https://github.com/aarav-dev/pulsegateway`;
+
+    const parsed = await parseResumeText(sampleResume);
+    expect(parsed.fullName).toBe('Aarav Mehta');
+    expect(parsed.email).toBe('aarav@example.com');
+    expect(parsed.headline).toBe('Software Engineer, Undergrad');
+    expect(parsed.phone).toContain('9876543210');
+    expect(parsed.location).toBe('Maharashtra');
+    expect(parsed.graduationYear).toBe(2027);
+    expect(parsed.githubUrl).toBe('https://github.com/aarav-dev');
+    expect(parsed.linkedinUrl).toBe('https://linkedin.com/in/aarav-mehta');
+    expect(parsed.portfolioUrl).toBe('https://aarav.dev');
+    expect(parsed.skills).toEqual(
+      expect.arrayContaining(['TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Docker', 'ArgoCD']),
+    );
+    expect(parsed.items.map((i) => i.title)).toEqual([
+      'Backend SWE Intern',
+      'PulseGateway - API Rate Limiter',
+      'IIT Bombay, Maharashtra',
+    ]);
+    expect(parsed.items[1]?.proofUrl).toBe('https://github.com/aarav-dev/pulsegateway');
+    expect(parsed.items[1]?.bullets).toHaveLength(1);
   });
 });
