@@ -16,6 +16,16 @@ export default async function OnboardingPage() {
       <OnboardingClient
         initialTargetRoles={user.targetRoles}
         existingItemCount={items.length}
+        currentProfile={{
+          fullName: user.fullName,
+          headline: user.headline,
+          phone: user.phone,
+          location: user.location,
+          graduationYear: user.graduationYear,
+          githubUrl: user.githubUrl,
+          linkedinUrl: user.linkedinUrl,
+          portfolioUrl: user.portfolioUrl,
+        }}
       />
     </AppShell>
   );
