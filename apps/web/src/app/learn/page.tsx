@@ -23,7 +23,11 @@ export default async function LearnPage() {
       .orderBy(asc(roadmapTasks.sprintWeek), asc(roadmapTasks.createdAt)),
   ]);
 
-  const userSkillSet = new Set(bullets.flatMap((b) => b.skills.map((s) => s.toLowerCase())));
+  const vaultSkills = Array.from(
+    new Set(bullets.flatMap((b) => b.skills)),
+  ).sort((a, b) => a.localeCompare(b));
+
+  const userSkillSet = new Set(vaultSkills.map((s) => s.toLowerCase()));
 
   const demandMap = new Map<string, number>();
   for (const app of apps) {
@@ -44,6 +48,20 @@ export default async function LearnPage() {
     <AppShell user={{ ...user, readinessScore: readiness.overallScore }}>
       <LearnClient
         userFullName={user.fullName}
+        targetRoles={user.targetRoles}
+        targetRole={user.targetRoles[0] ?? 'Backend Software Engineer'}
+        currentProfile={{
+          fullName: user.fullName,
+          headline: user.headline,
+          phone: user.phone,
+          location: user.location,
+          graduationYear: user.graduationYear,
+          githubUrl: user.githubUrl,
+          linkedinUrl: user.linkedinUrl,
+          portfolioUrl: user.portfolioUrl,
+        }}
+        readiness={readiness}
+        vaultSkills={vaultSkills}
         skillGaps={skillGaps}
         tasks={tasks.map((t) => ({
           id: t.id,
